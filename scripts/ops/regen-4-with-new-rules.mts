@@ -3,9 +3,11 @@ import { prisma } from '../../src/db/prisma.js';
 import { runSharingPipeline } from '../../src/modules/pipeline-b/sharing-publisher/orchestrator.js';
 
 const HANDLES = ['hanseoa.pick', 'kle0_lee', 'minyoung.jung', 'pikkseetem'];
-for (const handle of HANDLES) {
+for (let i = 0; i < HANDLES.length; i++) {
+  const handle = HANDLES[i]!;
   const acc = await prisma.account.findFirstOrThrow({ where: { handle } });
-  const r = await runSharingPipeline({ accountId: acc.id, variantCount: 2 });
+  // hookOffset = i → 계정마다 시작 유형 다름 (리포유도/맞팔선언/성장요청/리포유도 순)
+  const r = await runSharingPipeline({ accountId: acc.id, variantCount: 2, hookOffset: i });
   console.log(`\n═══ @${handle} [${r.status}] ═══`);
   if (r.reason) console.log(`reason: ${r.reason}`);
   if (r.postId) {
