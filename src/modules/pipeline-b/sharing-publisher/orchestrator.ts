@@ -77,10 +77,12 @@ export async function runSharingPipeline(input: SharingRunInput): Promise<Sharin
   if (media.length === 0) logger.info({ accountId: acc.id }, '스하리 첨부 보관함 비어 있음 → 텍스트만');
 
   // 카피 생성 — 후보 2개(카드에서 ①/② 골라 승인)
+  // publishAt = 실제 발행 예정 시각 (요일/평일주말 정합 체크용)
   const copy = await generateSharingCopy({
     accountId: acc.id,
     variantCount: input.variantCount ?? 2,
     hookOffset: input.hookOffset ?? 0,
+    publishAt: slot.targetTime,
   });
   const bodies = copy.variants.map((v) => v.body).filter(Boolean);
   const body = bodies[0];
