@@ -314,13 +314,12 @@ export async function scheduleTrendJobs(): Promise<void> {
   await sharingPublishQueue
     .removeRepeatable('sharing-cards-evening', { pattern: '0 20 */2 * *', tz: 'Asia/Seoul' }, 'sharing-cards-evening')
     .catch(() => {});
-  // ✅ 스하리 카드 매일 발행 (2026-11-05 사용자): 매일 20:00 전 계정 개별 처리.
-  //   DEDUP_WINDOW_HOURS=44 로 계정당 격일 보장. 연속 금지·첨부 2개·문구 ①② 는 runSharingPipeline 처리.
-  await sharingPublishQueue.add(
-    'sharing-cards-evening',
-    { triggeredBy: 'scheduler' },
-    { repeat: { pattern: SHARING_PUBLISH_CRON, tz: 'Asia/Seoul' }, jobId: 'sharing-cards-evening' },
-  );
+  // ⛔ 스하리 자동 크론 **정지** (2026-11-29 사용자 결정 · feedback_no_auto_send 룰)
+  //   사용자 명시 지시("스하리 발송해") 있을 때만 수동 트리거 (scripts/ops/run-sharing-cron-now.mts).
+  //   2026-11-05 설정했던 매일 20:00 KST 반복 잡을 명시적으로 제거.
+  await sharingPublishQueue
+    .removeRepeatable('sharing-cards-evening', { pattern: SHARING_PUBLISH_CRON, tz: 'Asia/Seoul' }, 'sharing-cards-evening')
+    .catch(() => {});
 
   // ✅ 쇼핑 카드 매일 발행 (2026-11-05 사용자): 매일 09:00 전 계정 개별 처리.
   //   SHOPPING_DEDUP_WINDOW_HOURS=44 로 계정당 격일 보장. reach-health 적격 판정은 orchestrator 내부.
